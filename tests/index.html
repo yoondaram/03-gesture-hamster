@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>gesture.js 테스트</title>
+</head>
+<body>
+  <h1>gesture.js 테스트</h1>
+  <p id="summary">실행 중…</p>
+  <ul id="results"></ul>
+
+  <script type="module">
+    import { allFingersExtended, classify, createStabilizer } from '../js/gesture.js';
+
+    const p = (x, y) => ({ x, y, z: 0 });
+
+    // 손목이 (0,0)이고 위쪽이 +y인 가상의 손
+    function makeHand({ curled = [], thumb = 'open' } = {}) {
+      const points = [p(0, 0)];
+      const thumbs = {
+        open: [p(-0.25, 0.2), p(-0.45, 0.4), p(-0.6, 0.55), p(-0.75, 0.7)],
+        tucked: [p(-0.25, 0.2), p(-0.4, 0.45), p(-0.2, 0.65), p(0.05, 0.7)],
+      };
+      points.push(...thumbs[thumb]);
+      [-0.3, -0.05, 0.18, 0.4].forEach((x, i) => {
+        points.push(p(x, 0.9), p(x, 1.25)); // 뿌리, 둘째 마디
+        if (curled.includes(i)) points.push(p(x, 1.05), p(x, 0.8));
+        else points.push(p(x, 1.5), p(x, 1.75));
+      });
+      return points;
+    }
+
+    // 좌우를 뒤집고 옆으로 돌린 손 (왼손·기울인 손 확인)
+    const mirrored = (points) => points.map(({ x, y, z }) => p(-x, y));
+    const rotated = (points) => points.map(({ x, y, z }) => p(y, -x));
+
+    const open = makeHand();
+    const hand = (gesture, landmarks = open, score = 0.9) => ({ gesture, score, landmarks });
+
+    const results = [];
+    const check = (name, actual, expected) => results.push({ name, ok: actual === expected, actual, expected });
+
+    check('손 없음 → 기본', classify(null), 'default');
+    check('주먹', classify(hand('Closed_Fist')), 'rock');
+    check('브이', classify(hand('Victory')), 'v');
+    check('보자기', classify(hand('Open_Palm')), 'paper');
+    check('왼손 보자기', classify(hand('Open_Palm', mirrored(open))), 'paper');
+    check('옆으로 돌린 보자기', classify(hand('Open_Palm', rotated(open))), 'paper');
+    check('엄지 접은 손바닥 → 기본', classify(hand('Open_Palm', makeHand({ thumb: 'tucked' }))), 'default');
+    check('새끼 접은 손바닥 → 기본', classify(hand('Open_Palm', makeHand({ curled: [3] }))), 'default');
+    check('그 밖의 동작 → 기본', classify(hand('Thumb_Up')), 'default');
+    check('낮은 신뢰도 → 기본', classify(hand('Closed_Fist', open, 0.3)), 'default');
+    check('좌표 없음 → 펴지지 않음', allFingersExtended(undefined), false);
+
+    let s = createStabilizer(400);
+    s.update('rock', 1000);
+    check('0.3초는 아직 안 바뀜', s.update('rock', 1300), 'default');
+    check('0.4초면 바뀜', s.update('rock', 1400), 'rock');
+    check('잠깐 흔들려도 유지', s.update('v', 1500), 'rock');
+    check('다시 주먹', s.update('rock', 1600), 'rock');
+    s.update('default', 1700);
+    check('손 치운 직후는 유지', s.update('default', 2000), 'rock');
+    check('0.4초 뒤 기본', s.update('default', 2100), 'default');
+
+    s = createStabilizer(400);
+    s.update('v', 0);
+    check('관찰이 끊기면 시간을 새로 잼', s.update('v', 5000), 'default');
+
+    const failed = results.filter((r) => !r.ok);
+    document.getElementById('summary').textContent =
+      failed.length ? `실패 ${failed.length} / ${results.length}` : `모두 통과 (${results.length})`;
+    document.getElementById('results').append(...results.map((r) =>
+      Object.assign(document.createElement('li'), {
+        textContent: r.ok ? `통과: ${r.name}` : `실패: ${r.name} (결과 ${r.actual}, 기대 ${r.expected})`,
+      })));
+  </script>
+</body>
+</html>

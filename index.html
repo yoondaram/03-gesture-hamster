@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>햄스터 손동작 따라하기</title>
+  <meta name="description" content="웹캠 앞에서 손동작을 하면 햄스터가 따라해요">
+  <link rel="icon" href="images/hamster-default.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main>
+    <h1>햄스터 손동작 따라하기</h1>
+
+    <div class="screens">
+      <div class="stage">
+        <img id="hamster" src="images/hamster-default.png" alt="기본 햄스터" width="800" height="800">
+        <p id="caption" aria-live="polite">햄스터가 준비 중이에요</p>
+      </div>
+      <div id="preview" hidden>
+        <video id="video" autoplay muted playsinline aria-label="내 카메라 미리보기"></video>
+      </div>
+    </div>
+
+    <p id="problem-note" hidden></p>
+
+    <div class="actions">
+      <button id="help-button" type="button" aria-expanded="false" aria-controls="help" hidden>허용 방법 보기</button>
+      <button id="retry-button" type="button" hidden>다시 시도</button>
+      <button id="reload-button" type="button" hidden>새로고침</button>
+    </div>
+
+    <section id="help" hidden>
+      <h2>카메라를 다시 허용하는 방법</h2>
+      <ul>
+        <li data-browser="chrome"><strong>Chrome</strong> 주소창 옆 아이콘 누르기 → 카메라를 '허용'으로 바꾸기 → 새로고침
+          (<a href="https://support.google.com/chrome/answer/2693767?hl=ko" target="_blank" rel="noopener">Chrome 도움말</a>)</li>
+        <li data-browser="edge"><strong>Edge</strong> 주소창 옆 자물쇠 모양 아이콘 누르기 → 카메라 '허용' → 새로고침</li>
+        <li data-browser="safari"><strong>Safari (Mac)</strong> 상단 메뉴 Safari → 설정 → 웹사이트 → 카메라 → 이 사이트를 '허용' → 새로고침
+          (<a href="https://support.apple.com/ko-kr/guide/safari/ibrw7f78f7fe/mac" target="_blank" rel="noopener">Apple 안내</a>)</li>
+      </ul>
+      <p>브라우저에서 허용했는데도 안 되면 컴퓨터 설정을 확인해 주세요.</p>
+      <ul>
+        <li><strong>Windows</strong> 설정 → 개인 정보 및 보안 → 카메라에서 브라우저의 사용을 켭니다.</li>
+        <li><strong>Mac</strong> 시스템 설정 → 개인정보 보호 및 보안 → 카메라에서 브라우저를 켭니다.</li>
+      </ul>
+    </section>
+
+    <p class="privacy">영상은 저장하거나 전송하지 않아요</p>
+  </main>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
